@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Painel</title>
+
+<style>
+    body { 
+        font-family: Arial; 
+        background: #f0f0f0; 
+        padding: 20px; 
+    }
+    .box {
+        background: white;
+        padding: 20px;
+        border-radius: 10px;
+        width: 350px;
+        box-shadow: 0px 0px 10px #aaa;
+    }
+    input {
+        width: 95%;
+        padding: 10px;
+        margin-top: 10px;
+    }
+    button {
+        margin-top: 10px;
+        padding: 10px;
+        width: 100%;
+        border: none;
+        background: green;
+        color: white;
+        cursor: pointer;
+        border-radius: 5px;
+    }
+</style>
+</head>
+
+<body>
+
+<h2>Bem-vindo ao Painel</h2>
+
+<div class="box">
+    <h3>Salvar dado no Firestore</h3>
+
+    <input type="text" id="texto" placeholder="Digite algo">
+    <button onclick="salvar()">Salvar</button>
+
+    <h3>Dado salvo:</h3>
+    <p id="resultado">...</p>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+
+<script>
+const firebaseConfig = {
+  apiKey: "AIzaSyASvJPi0zy-ytPxdgz_y-ANpgNqRcNecG8",
+  authDomain: "meuapes.firebaseapp.com",
+  projectId: "meuapes",
+  storageBucket: "meuapes.firebasestorage.app",
+  messagingSenderId: "783286666866",
+  appId: "1:783286666866:web:f126a430bdd27f977264eb",
+  measurementId: "G-95BG9786FN"
+};
+
+firebase.initializeApp(firebaseConfig);
+const auth = firebase.auth();
+const db = firebase.firestore();
+
+
+auth.onAuthStateChanged(user => {
+    if (!user) {
+        window.location = "index.html";
+        return;
+    }
+
+    
+    db.collection("dados").doc(user.uid).onSnapshot(doc => {
+        if (doc.exists) {
+            resultado.innerHTML = doc.data().texto;
+        }
+    });
+});
+
+
+function salvar() {
+    const user = auth.currentUser;
+    const valor = texto.value;
+
+    db.collection("dados").doc(user.uid).set({ texto: valor })
+        .then(() => alert("✔ Salvo!"));
+}
+</script>
+
+</body>
+</html>
